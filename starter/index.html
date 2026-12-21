@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Учебный асинхронный интерфейс Frontend Pulse"
+    />
+    <title>Frontend Pulse — события 2026</title>
+    <link rel="stylesheet" href="./css/base.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Frontend Pulse, главная">
+          <span class="brand__mark" aria-hidden="true">FP</span>
+          <span>
+            <strong>Frontend Pulse</strong>
+            <small>events / 2026</small>
+          </span>
+        </a>
+
+        <div class="header-note">
+          <span class="header-note__dot" aria-hidden="true"></span>
+          Учебный API работает локально
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">Frontend-события осени</p>
+            <h1 id="page-title">Выберите событие и изучите программу</h1>
+            <p class="hero__description">
+              Интерфейс получает афишу и подробности отдельными запросами.
+              Состояния загрузки, ошибки и отмена запросов — часть пользовательского
+              опыта, а не только детали кода.
+            </p>
+          </div>
+
+          <dl class="hero-stats" aria-label="О проекте">
+            <div>
+              <dt>2</dt>
+              <dd>независимых запроса</dd>
+            </div>
+            <div>
+              <dt>5</dt>
+              <dd>состояний интерфейса</dd>
+            </div>
+            <div>
+              <dt>1</dt>
+              <dd>актуальный результат</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="workspace" id="workspace">
+          <section
+            class="panel events-panel"
+            aria-labelledby="events-title"
+            aria-busy="false"
+            id="events-region"
+          >
+            <div class="panel__header">
+              <div>
+                <p class="panel__kicker">Афиша</p>
+                <h2 id="events-title">Ближайшие события</h2>
+              </div>
+              <button class="icon-button" type="button" id="reload-events">
+                <span aria-hidden="true">↻</span>
+                <span class="visually-hidden">Перезагрузить афишу</span>
+              </button>
+            </div>
+
+            <div class="state-card state-card--loading" id="events-loading" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <div>
+                <strong>Загружаем афишу</strong>
+                <p>Получаем доступные события с учебного API.</p>
+              </div>
+            </div>
+
+            <div class="state-card state-card--error" id="events-error" role="alert" hidden>
+              <span class="state-card__icon" aria-hidden="true">!</span>
+              <div>
+                <strong>Не удалось загрузить события</strong>
+                <p id="events-error-message">Попробуйте ещё раз.</p>
+                <button class="button button--secondary" type="button" id="events-retry">
+                  Повторить запрос
+                </button>
+              </div>
+            </div>
+
+            <div class="state-card" id="events-empty" hidden>
+              <span class="state-card__icon" aria-hidden="true">○</span>
+              <div>
+                <strong>Новых событий пока нет</strong>
+                <p>Измените сценарий API или повторите запрос позднее.</p>
+              </div>
+            </div>
+
+            <div class="events-list" id="events-list" hidden></div>
+          </section>
+
+          <section
+            class="panel details-panel"
+            aria-labelledby="details-panel-title"
+            aria-busy="false"
+            id="details-region"
+          >
+            <h2 class="visually-hidden" id="details-panel-title">
+              Подробности выбранного события
+            </h2>
+
+            <div class="details-idle" id="details-idle">
+              <span class="details-idle__mark" aria-hidden="true">↗</span>
+              <p class="panel__kicker">Программа</p>
+              <h3>Выберите событие слева</h3>
+              <p>
+                После выбора браузер отправит отдельный запрос и покажет программу,
+                спикеров и формат встречи.
+              </p>
+            </div>
+
+            <div class="details-loading" id="details-loading" hidden>
+              <div class="details-skeleton details-skeleton--title"></div>
+              <div class="details-skeleton details-skeleton--wide"></div>
+              <div class="details-skeleton details-skeleton--medium"></div>
+              <div class="details-skeleton-grid">
+                <div class="details-skeleton details-skeleton--card"></div>
+                <div class="details-skeleton details-skeleton--card"></div>
+                <div class="details-skeleton details-skeleton--card"></div>
+              </div>
+              <p class="loading-caption">Загружаем программу события…</p>
+            </div>
+
+            <div class="details-error" id="details-error" role="alert" hidden>
+              <span class="details-error__mark" aria-hidden="true">×</span>
+              <p class="panel__kicker">Ошибка запроса</p>
+              <h3>Программу получить не удалось</h3>
+              <p id="details-error-message">Попробуйте повторить запрос.</p>
+              <button class="button" type="button" id="details-retry">
+                Повторить загрузку
+              </button>
+            </div>
+
+            <div class="details-empty" id="details-empty" hidden>
+              <span class="details-empty__mark" aria-hidden="true">…</span>
+              <p class="panel__kicker">Программа формируется</p>
+              <h3 id="details-empty-title">Расписание ещё не опубликовано</h3>
+              <p>
+                Информация о событии уже доступна, но список докладов появится позже.
+              </p>
+            </div>
+
+            <article class="event-details" id="event-details" hidden>
+              <div class="event-details__topline">
+                <span class="event-details__icon" id="details-icon" aria-hidden="true"></span>
+                <span class="event-details__track" id="details-track"></span>
+              </div>
+
+              <h3 id="details-title"></h3>
+              <p class="event-details__description" id="details-description"></p>
+
+              <ul class="meta-list" aria-label="Параметры события">
+                <li>
+                  <span aria-hidden="true">◷</span>
+                  <span id="details-date"></span>
+                </li>
+                <li>
+                  <span aria-hidden="true">⌖</span>
+                  <span id="details-city"></span>
+                </li>
+                <li>
+                  <span aria-hidden="true">◇</span>
+                  <span id="details-format"></span>
+                </li>
+                <li>
+                  <span aria-hidden="true">↗</span>
+                  <span id="details-level"></span>
+                </li>
+              </ul>
+
+              <section class="speakers" aria-labelledby="speakers-title">
+                <p class="section-label" id="speakers-title">Спикеры</p>
+                <ul id="details-speakers"></ul>
+              </section>
+
+              <section class="schedule" aria-labelledby="schedule-title">
+                <div class="schedule__header">
+                  <p class="section-label" id="schedule-title">Программа</p>
+                  <span id="sessions-count"></span>
+                </div>
+                <ol id="details-sessions"></ol>
+              </section>
+            </article>
+          </section>
+        </div>
+
+        <details class="api-lab">
+          <summary>
+            <span>Панель проверки API</span>
+            <small>normal / slow / empty / error</small>
+          </summary>
+
+          <div class="api-lab__content">
+            <label>
+              <span>Сценарий списка</span>
+              <select id="events-scenario">
+                <option value="normal">normal — обычный ответ</option>
+                <option value="slow">slow — медленный ответ</option>
+                <option value="empty">empty — пустой список</option>
+                <option value="error">error — HTTP 503</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Сценарий подробностей</span>
+              <select id="details-scenario">
+                <option value="normal">normal — обычный ответ</option>
+                <option value="slow">slow — медленные ответы</option>
+                <option value="empty">empty — без докладов</option>
+                <option value="error">error — HTTP 502</option>
+              </select>
+            </label>
+
+            <div class="api-lab__note">
+              <strong>Проверка гонки:</strong>
+              выберите <code>slow</code>, нажмите первое событие и сразу второе.
+              В интерфейсе должны остаться подробности последнего выбора.
+            </div>
+          </div>
+        </details>
+      </main>
+
+      <footer class="site-footer">
+        <p>Frontend Pulse · учебный проект browser module</p>
+        <p id="request-status" role="status" aria-live="polite"></p>
+      </footer>
+    </div>
+
+    <template id="event-item-template">
+      <button class="event-item" type="button" data-event-id="">
+        <span class="event-item__icon" data-field="icon" aria-hidden="true"></span>
+        <span class="event-item__content">
+          <span class="event-item__track" data-field="track"></span>
+          <strong data-field="title"></strong>
+          <span class="event-item__description" data-field="description"></span>
+          <span class="event-item__meta">
+            <span data-field="date"></span>
+            <span aria-hidden="true">•</span>
+            <span data-field="city"></span>
+          </span>
+        </span>
+        <span class="event-item__arrow" aria-hidden="true">→</span>
+      </button>
+    </template>
+
+    <template id="session-template">
+      <li class="session">
+        <time data-field="time"></time>
+        <div>
+          <strong data-field="title"></strong>
+          <p>
+            <span data-field="speaker"></span>
+            <span aria-hidden="true">·</span>
+            <span data-field="duration"></span>
+          </p>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>
