@@ -130,8 +130,10 @@ async function selectEvent(eventId) {
   // 6. выберите status: "success" или "empty";
   // 7. AbortError не показывайте как ошибку;
   // 8. в finally освободите только актуальный controller.
-  console.log("Выбрано событие:", eventId);
-  console.log("Сценарий подробностей:", ui.detailsScenario.value);
+  detailsRequestController?.abort();
+
+  const controller = new AbortController();
+  detailsRequestController = controller;
 
   setDetailsState({
     status: "loading",
@@ -139,6 +141,43 @@ async function selectEvent(eventId) {
     data: null,
     error: null,
   });
+
+  try {
+    const details = await getEventDetails(eventId, {
+      scenario: ui.detailsScenario.value,
+      signal: controller.signal,
+    });
+
+    if (detailsRequestController !== controller) {
+      return;
+    }
+
+    setDetailsState({
+      status: details.sessions.length === 0 ? "empty" : "success",
+      selectedId: eventId,
+      data: details,
+      error: null,
+    });
+  } catch (error) {
+    if (isAbortError(error)) {
+      return;
+    }
+
+    if (detailsRequestController !== controller) {
+      return;
+    }
+
+    setDetailsState({
+      status: "error",
+      selectedId: eventId,
+      data: null,
+      error: getErrorMessage(error),
+    });
+  } finally {
+    if (detailsRequestController === controller) {
+      detailsRequestController = null;
+    }
+  }
 }
 
 function handleEventListClick(event) {
